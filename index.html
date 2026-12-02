@@ -105,7 +105,7 @@ body.hopen .list{overflow:visible}
 .link{border:0;background:none;color:var(--mute);cursor:pointer;min-height:44px;padding:0 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .loading .ticket,.loading .actions{opacity:.35;pointer-events:none}
 /* phones */
-@media(max-width:760px){
+@media (max-width:760px), (hover:none) and (pointer:coarse) and (min-width:700px) and (orientation:portrait){
   :root{--sh:76px}
   .ticket{grid-template-columns:minmax(0,1fr);
     --m:radial-gradient(circle var(--n) at 0 calc(100% - var(--sh)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% calc(100% - var(--sh)),#0000 97%,#000) right/51% 100% no-repeat}
@@ -133,6 +133,28 @@ body.hopen .list{overflow:visible}
   .actions{flex-wrap:nowrap;gap:10px}
 }
 @media(min-width:761px) and (max-height:700px){.open .row{min-height:48px;padding-block:6px}}
+/* iPad / tablet in portrait only (touch screens ≥700px wide): bigger vertical ticket, centered.
+   Phones and computers never match this. */
+@media (hover:none) and (pointer:coarse) and (min-width:700px) and (orientation:portrait){
+  :root{--sh:104px}
+  .app{max-width:660px;padding:48px 32px 40px;gap:22px}
+  body:not(.hopen) .app{justify-content:center}
+  .ticket{height:min(1040px,calc(100svh - 88px - 22px - 56px));min-height:0;grid-template-rows:minmax(0,1fr) auto auto;border-radius:30px}
+  .photo{margin:16px 16px 0;border-radius:20px}
+  .main{padding:30px 34px 28px;gap:24px}
+  .edit{top:24px;right:24px}
+  .dest{font-size:64px}
+  .k{font-size:15px}
+  .v{font-size:28px}
+  .big{font-size:68px}.pct{font-size:30px}
+  .rest{font-size:16px}
+  .bar{height:10px}
+  .stub{padding:0 34px}
+  .codeH{width:160px;height:56px}
+  .vt b{font-size:20px}.vt span{font-size:14px}
+  .btn{min-height:56px;font-size:17px;justify-content:center}
+  .hist{width:100%}
+}
 @media(prefers-reduced-motion:reduce){.bar i,.chev,.hist{transition:none;animation:none}}
 </style>
 </head>
