@@ -30,13 +30,16 @@ button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-
   --m:radial-gradient(circle var(--n) at calc(100% - var(--stub)) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at calc(100% - var(--stub)) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
   -webkit-mask:var(--m);mask:var(--m)}
 .photo{margin:clamp(14px,2.2vh,22px);margin-right:0;border-radius:18px;background:var(--img) 52% 50%/cover no-repeat;min-height:0}
-.main{padding:clamp(20px,4vh,44px) clamp(22px,3.4vw,48px);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(16px,3.4vh,36px)}
+.main{position:relative;padding:clamp(20px,4vh,44px) clamp(22px,3.4vw,48px);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(16px,3.4vh,36px)}
 .k{color:var(--mute);font-size:14px;white-space:nowrap}
 .dest{font-size:clamp(40px,min(6.4vw,10vh),80px);line-height:1;font-weight:500;letter-spacing:-.035em;margin-top:6px}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px clamp(14px,2.4vw,32px)}
 .v{font-size:clamp(18px,min(2vw,4vh),28px);letter-spacing:-.02em;white-space:nowrap;margin-top:4px;font-variant-numeric:tabular-nums}
 .v .cur{font-size:.5em;color:var(--mute);margin-right:.25em}
 .mu{display:none}
+.edit{position:absolute;top:clamp(14px,2.6vh,26px);right:clamp(14px,2vw,26px);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:13px;cursor:pointer;transition:background .2s,color .2s}
+.edit:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.edit svg{width:13px;height:13px}
 .sv{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:6px}
 .big{font-size:clamp(36px,min(5.4vw,9vh),72px);line-height:1;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .big .cur{font-size:.32em;color:var(--mute);margin-right:.35em;letter-spacing:0;vertical-align:.15em}
@@ -90,8 +93,13 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
   :root{--sh:76px}
   .ticket{grid-template-columns:minmax(0,1fr);
     --m:radial-gradient(circle var(--n) at 0 calc(100% - var(--sh)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% calc(100% - var(--sh)),#0000 97%,#000) right/51% 100% no-repeat}
-  .photo{margin:12px 12px 0;min-height:0;height:clamp(84px,17vh,150px)}
-  .open .photo{display:none}
+  body{height:auto;min-height:100svh;overflow-x:hidden;overflow-y:auto}
+  .app{height:auto;min-height:100svh;justify-content:flex-start}
+  .ticket{height:max(560px,calc(100svh - 2*clamp(14px,3vh,36px) - 48px - clamp(14px,2.4vh,24px)));grid-template-rows:minmax(0,1fr) auto auto}
+  .photo{margin:12px 12px 0;min-height:120px;height:auto;background-position:52% 58%}
+  .main{justify-content:flex-start}
+  .hist{flex:none;max-height:none}
+  .hist .list{overflow:visible}
   .main{padding:18px 20px 20px;gap:16px}
   .dest{font-size:clamp(34px,11vw,48px)}
   .fields{gap:10px 12px}
@@ -107,7 +115,6 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
   .btn{min-height:48px;padding:0 22px;flex:1}
   .actions{flex-wrap:nowrap;gap:10px}
 }
-@media(max-width:760px) and (max-height:640px){.photo{display:none}}
 @media(min-width:761px) and (max-height:700px){.open .row{min-height:48px;padding-block:6px}}
 @media(prefers-reduced-motion:reduce){.bar i,.chev,.hist{transition:none;animation:none}}
 </style>
@@ -118,14 +125,15 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
   <section class="ticket" aria-label="Ticket de ahorro">
     <div class="photo" role="img" aria-label="Torre Eiffel al amanecer"></div>
     <div class="main">
+      <button class="edit" type="button" id="cfgBtn" aria-label="Editar objetivo y fecha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5l2.5 2.5L5 13.5H2.5V11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>editar</button>
       <div><div class="k">destino</div><div class="dest">EUROPA</div></div>
       <div class="fields">
         <div><div class="k">faltan</div><div class="v" id="days"></div></div>
-        <div><div class="k">salida</div><div class="v">18.03.27</div></div>
+        <div><div class="k">salida</div><div class="v" id="dep"></div></div>
         <div><div class="k">por semana<span class="mu"> · USD</span></div><div class="v" id="weekly"></div></div>
       </div>
       <div>
-        <div class="k">ahorrado de USD 4.000</div>
+        <div class="k" id="goalLbl"></div>
         <div class="sv"><div class="big" id="saved"></div><div class="pct" id="pct"></div></div>
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
       </div>
@@ -133,7 +141,7 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
     <div class="stub">
       <svg class="code codeV" id="codeV" viewBox="0 0 60 240" preserveAspectRatio="none" aria-hidden="true"></svg>
       <svg class="code codeH" id="codeH" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div class="vt"><b>AHORRO EUROPA</b><span>EU-180327</span></div>
+      <div class="vt"><b>AHORRO EUROPA</b><span id="code"></span></div>
     </div>
   </section>
 
@@ -166,10 +174,24 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
   </div>
 </div>
 
+<div class="ov" id="ov2" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt2">
+    <div class="mh"><span id="mt2">Editar objetivo</span><button class="x" type="button" id="close2" aria-label="Cerrar">×</button></div>
+    <form id="form2" novalidate>
+      <label><span class="k">objetivo (USD)</span><input id="cGoal" type="number" inputmode="decimal" step="1" min="1" required></label>
+      <label><span class="k">fecha de salida</span><input id="cDate" type="date" required></label>
+      <p class="err" id="err2"></p>
+      <div class="acts"><span></span><button class="btn dark" type="submit">Guardar</button></div>
+    </form>
+  </div>
+</div>
+
 <script>
 {
-const GOAL = 4000, KEY = 'ahorro-europa-v1';
-const TRIP = new Date(2027, 2, 18);
+const KEY = 'ahorro-europa-v1', CFG = 'ahorro-europa-cfg';
+let GOAL = 4000, TRIPS = '2027-03-18';
+try { const c = JSON.parse(localStorage.getItem(CFG)); if (c && c.goal > 0) GOAL = c.goal; if (c && /^\d{4}-\d{2}-\d{2}$/.test(c.date)) TRIPS = c.date; } catch (e) {}
+const tripDate = () => { const [y, m, d] = TRIPS.split('-').map(Number); return new Date(y, m - 1, d); };
 const $ = id => document.getElementById(id);
 let items = [], editId = null, delArmed = false, lastDay = '';
 
@@ -197,7 +219,10 @@ function render() {
   const saved = Math.round(items.reduce((a, b) => a + b.amount, 0) * 100) / 100;
   const left = Math.max(0, Math.round((GOAL - saved) * 100) / 100);
   const pct = Math.min(100, saved / GOAL * 100);
-  const days = Math.max(0, Math.round((TRIP - today()) / 864e5));
+  const days = Math.max(0, Math.round((tripDate() - today()) / 864e5));
+  $('dep').textContent = fmtDate(TRIPS);
+  $('code').textContent = 'EU-' + TRIPS.slice(8) + TRIPS.slice(5, 7) + TRIPS.slice(2, 4);
+  $('goalLbl').textContent = 'ahorrado de USD ' + fmt(GOAL);
 
   $('days').textContent = days === 1 ? '1 día' : days + ' días';
   money(saved, $('saved'));
@@ -229,6 +254,7 @@ function render() {
 $('histBtn').addEventListener('click', () => {
   const open = $('app').classList.toggle('open');
   $('histBtn').setAttribute('aria-expanded', open);
+  if (open && matchMedia('(max-width:760px)').matches) setTimeout(() => $('hist').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 });
 
 function openModal(id) {
@@ -248,7 +274,25 @@ function closeModal() { $('ov').classList.remove('on'); $('ov').setAttribute('ar
 $('addBtn').addEventListener('click', () => openModal());
 $('close').addEventListener('click', closeModal);
 $('ov').addEventListener('click', e => { if (e.target === $('ov')) closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ov').classList.contains('on')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('ov').classList.contains('on')) closeModal(); if ($('ov2').classList.contains('on')) closeCfg(); });
+function closeCfg() { $('ov2').classList.remove('on'); $('ov2').setAttribute('aria-hidden', 'true'); }
+$('cfgBtn').addEventListener('click', () => {
+  $('cGoal').value = GOAL; $('cDate').value = TRIPS; $('err2').textContent = '';
+  $('ov2').classList.add('on'); $('ov2').setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('cGoal').focus(), 30);
+});
+$('close2').addEventListener('click', closeCfg);
+$('ov2').addEventListener('click', e => { if (e.target === $('ov2')) closeCfg(); });
+$('form2').addEventListener('submit', e => {
+  e.preventDefault();
+  const g = Math.round(parseFloat(String($('cGoal').value).replace(',', '.')) * 100) / 100;
+  const d = $('cDate').value;
+  if (!(g > 0)) { $('err2').textContent = 'Ingresá un objetivo mayor a 0.'; $('cGoal').focus(); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('err2').textContent = 'Elegí una fecha válida.'; $('cDate').focus(); return; }
+  GOAL = g; TRIPS = d;
+  try { localStorage.setItem(CFG, JSON.stringify({ goal: g, date: d })); } catch (e) {}
+  render(); closeCfg();
+});
 $('list').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) openModal(b.dataset.id); });
 
 $('form').addEventListener('submit', e => {
