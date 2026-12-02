@@ -45,6 +45,7 @@ button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-
 .big .cur{font-size:.32em;color:var(--mute);margin-right:.35em;letter-spacing:0;vertical-align:.15em}
 .pct{font-size:clamp(20px,min(2.6vw,4.4vh),34px);letter-spacing:-.02em;white-space:nowrap}
 .bar{height:8px;border-radius:999px;background:rgba(0,0,0,.09);overflow:hidden;margin-top:14px}
+.rest{margin-top:10px;font-size:14px;color:var(--mute);white-space:nowrap}.rest b{font-weight:500;color:var(--ink)}
 .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:inherit;transition:width .8s cubic-bezier(.2,.7,.2,1)}
 .stub{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.6vw,22px);padding:clamp(20px,4vh,40px) 12px}
 .stub::before{content:"";position:absolute;left:0;top:calc(var(--n) + 8px);bottom:calc(var(--n) + 8px);border-left:2px dashed rgba(0,0,0,.18)}
@@ -146,6 +147,7 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
         <div class="k" id="goalLbl"></div>
         <div class="sv"><div class="big" id="saved"></div><div class="pct" id="pct"></div></div>
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
+        <div class="rest" id="rest"></div>
       </div>
     </div>
     <div class="stub">
@@ -306,6 +308,9 @@ function render() {
   money(weekly, $('weekly'));
 
   $('fill').style.width = pct + '%';
+  $('rest').textContent = '';
+  if (left > 0) { const b = document.createElement('b'); b.textContent = 'USD ' + fmt(left); $('rest').append('faltan ', b); }
+  else $('rest').textContent = '¡objetivo alcanzado!';
   $('bar').setAttribute('aria-valuenow', Math.round(pct));
 
   const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
