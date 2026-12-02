@@ -106,7 +106,7 @@ body.hopen .list{overflow:visible}
 .link{border:0;background:none;color:var(--mute);cursor:pointer;min-height:44px;padding:0 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .loading .ticket,.loading .actions{opacity:.35;pointer-events:none}
 /* phones */
-@media (max-width:760px), (hover:none) and (pointer:coarse) and (min-width:700px) and (orientation:portrait){
+@media (max-width:760px){
   :root{--sh:76px}
   .ticket{grid-template-columns:minmax(0,1fr);
     --m:radial-gradient(circle var(--n) at 0 calc(100% - var(--sh)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% calc(100% - var(--sh)),#0000 97%,#000) right/51% 100% no-repeat}
@@ -136,28 +136,75 @@ body.hopen .list{overflow:visible}
 @media(min-width:761px) and (max-height:700px){.open .row{min-height:48px;padding-block:6px}}
 /* iPad / tablet in portrait only (touch screens ≥700px wide): bigger vertical ticket, centered.
    Phones and computers never match this. */
-@media (hover:none) and (pointer:coarse) and (min-width:700px) and (orientation:portrait){
-  :root{--sh:104px}
-  .app{max-width:660px;padding:48px 32px 40px;gap:22px}
-  body:not(.hopen) .app{justify-content:center}
-  .ticket{height:min(1040px,calc(100svh - 88px - 22px - 56px));min-height:0;grid-template-rows:minmax(0,1fr) auto auto;border-radius:30px}
-  .photo{margin:16px 16px 0;border-radius:20px}
-  .main{padding:30px 34px 28px;gap:24px}
-  .edit{top:24px;right:24px}
-  .dest{font-size:64px}
-  .k{font-size:15px}
-  .v{font-size:28px}
-  .big{font-size:68px}.pct{font-size:30px}
-  .rest{font-size:16px}
-  .bar{height:10px}
-  .stub{padding:0 34px}
-  .codeH{width:160px;height:56px}
-  .vt b{font-size:20px}.vt span{font-size:14px}
-  .btn{min-height:56px;font-size:17px;justify-content:center}
-  .hist{width:100%}
-}
+/* iPad parado (detectado por JS: pantalla táctil, lado corto ≥700px, vertical) */
+  html.tabp{--sh:76px}
+  html.tabp .ticket{grid-template-columns:minmax(0,1fr);
+    --m:radial-gradient(circle var(--n) at 0 calc(100% - var(--sh)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% calc(100% - var(--sh)),#0000 97%,#000) right/51% 100% no-repeat}
+  html.tabp body{height:auto;min-height:100svh;overflow-x:hidden;overflow-y:auto}
+  html.tabp .app{height:auto;min-height:100svh;justify-content:flex-start;padding:32px 24px 28px;gap:18px}
+  html.tabp .ticket{height:max(520px,calc(100svh - 32px - 28px - 18px - 48px - 12px));grid-template-rows:minmax(0,1fr) auto auto;border-radius:24px}
+  html.tabp .photo{border-radius:16px}
+  html.tabp .photo{margin:12px 12px 0;min-height:120px;height:auto;background-position:52% 58%}
+  html.tabp .main{justify-content:flex-start}
+  html.tabp .hist{flex:none;max-height:none}
+  html.tabp .hist .list{overflow:visible}
+  html.tabp .main{padding:18px 20px 20px;gap:16px}
+  html.tabp .dest{font-size:clamp(34px,11vw,48px)}
+  html.tabp .fields{gap:10px 12px}
+  html.tabp .v{font-size:clamp(16px,4.8vw,22px)}
+  html.tabp .k{font-size:13px}
+  html.tabp .hm{display:none}
+  html.tabp .mu{display:inline}
+  html.tabp .v .cur{display:none}
+  html.tabp .big{font-size:clamp(34px,11vw,48px)}
+  html.tabp .pct{font-size:20px}
+  html.tabp .stub{height:var(--sh);padding:0 20px;justify-content:space-between}
+  html.tabp .stub::before{left:calc(var(--n) + 8px);right:calc(var(--n) + 8px);top:0;bottom:auto;border-left:0;border-top:2px dashed rgba(0,0,0,.18)}
+  html.tabp .codeV{display:none}
+  html.tabp .codeH{display:block}
+  html.tabp .vt{writing-mode:horizontal-tb;transform:none;flex-direction:column;align-items:flex-start;gap:2px}
+  html.tabp .vt b{font-size:16px}
+  html.tabp .btn{min-height:48px;padding:0 22px;flex:1}
+  html.tabp .actions{flex-wrap:nowrap;gap:10px}
+  html.tabp{--sh:104px}
+  html.tabp .app{max-width:660px;padding:48px 32px 40px;gap:22px}
+  html.tabp body:not(.hopen) .app{justify-content:center}
+  html.tabp .ticket{height:min(1040px,calc(100svh - 88px - 22px - 56px));min-height:0;grid-template-rows:minmax(0,1fr) auto auto;border-radius:30px}
+  html.tabp .photo{margin:16px 16px 0;border-radius:20px}
+  html.tabp .main{padding:30px 34px 28px;gap:24px}
+  html.tabp .edit{top:24px;right:24px}
+  html.tabp .dest{font-size:64px}
+  html.tabp .k{font-size:15px}
+  html.tabp .v{font-size:28px}
+  html.tabp .big{font-size:68px}
+  html.tabp .pct{font-size:30px}
+  html.tabp .rest{font-size:16px}
+  html.tabp .bar{height:10px}
+  html.tabp .stub{padding:0 34px}
+  html.tabp .codeH{width:160px;height:56px}
+  html.tabp .vt b{font-size:20px}
+  html.tabp .vt span{font-size:14px}
+  html.tabp .btn{min-height:56px;font-size:17px;justify-content:center}
+  html.tabp .hist{width:100%}
+
 @media(prefers-reduced-motion:reduce){.bar i,.chev,.hist{transition:none;animation:none}}
 </style>
+<script>
+// iPad (or any touch tablet) held upright → html.tabp. Phones and computers never get it.
+(function () {
+  var r = document.documentElement;
+  function chk() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var on = (navigator.maxTouchPoints || 0) > 0 && Math.min(w, h) >= 700 && h > w;
+    r.classList.toggle('tabp', on);
+  }
+  chk();
+  function later() { chk(); setTimeout(chk, 150); setTimeout(chk, 500); setTimeout(chk, 1000); }
+  window.addEventListener('resize', later);
+  window.addEventListener('orientationchange', later);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', later);
+})();
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
