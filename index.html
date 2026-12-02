@@ -89,6 +89,11 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
 .err{color:var(--danger);font-size:13px;min-height:1em;margin:-8px 0 0}
 .acts{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .del{border:0;background:none;color:var(--danger);cursor:pointer;min-height:44px;padding:0 4px;font-weight:500}
+/* history open: let the page scroll on every screen */
+body.hopen{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+body.hopen .app{height:auto;min-height:100dvh}
+body.hopen .hist{flex:none;max-height:none}
+body.hopen .list{overflow:visible}
 /* login */
 .gate{position:fixed;inset:0;display:none;place-items:center;padding:16px;z-index:8}
 .gate.on{display:grid}
@@ -325,7 +330,9 @@ function render() {
 $('histBtn').addEventListener('click', () => {
   const open = $('app').classList.toggle('open');
   $('histBtn').setAttribute('aria-expanded', open);
-  if (open && matchMedia('(max-width:760px)').matches) setTimeout(() => $('hist').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  document.body.classList.toggle('hopen', open);
+  if (open) setTimeout(() => $('hist').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 function openModal(id) {
