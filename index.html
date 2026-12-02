@@ -88,6 +88,15 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
 .err{color:var(--danger);font-size:13px;min-height:1em;margin:-8px 0 0}
 .acts{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .del{border:0;background:none;color:var(--danger);cursor:pointer;min-height:44px;padding:0 4px;font-weight:500}
+/* login */
+.gate{position:fixed;inset:0;display:none;place-items:center;padding:16px;z-index:8}
+.gate.on{display:grid}
+.gate .modal{padding:28px 26px 26px}
+.gate h1{margin:4px 0 6px;font-size:clamp(30px,8vw,40px);font-weight:500;letter-spacing:-.03em;line-height:1}
+.gate p.k{white-space:normal;margin:0 0 18px}
+.gate form{padding:0}
+.link{border:0;background:none;color:var(--mute);cursor:pointer;min-height:44px;padding:0 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.loading .ticket,.loading .actions{opacity:.35;pointer-events:none}
 /* phones */
 @media(max-width:760px){
   :root{--sh:76px}
@@ -174,6 +183,19 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
   </div>
 </div>
 
+<div class="gate" id="gate">
+  <div class="modal">
+    <div class="k">ahorro</div>
+    <h1>EUROPA</h1>
+    <p class="k" id="gMsg">Ingresá tu email y te mandamos un link para entrar.</p>
+    <form id="gForm" novalidate>
+      <label id="gEmailL"><span class="k">email</span><input id="gEmail" type="email" autocomplete="email" inputmode="email" required></label>
+      <p class="err" id="gErr"></p>
+      <div class="acts"><button class="link" type="button" id="gBack" hidden>Cambiar email</button><span></span><button class="btn dark" type="submit" id="gBtn">Enviar link</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="ov" id="ov2" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt2">
     <div class="mh"><span id="mt2">Editar objetivo</span><button class="x" type="button" id="close2" aria-label="Cerrar">×</button></div>
@@ -181,22 +203,74 @@ input{font-size:16px;min-height:46px;padding:0 14px;border:1px solid rgba(0,0,0,
       <label><span class="k">objetivo (USD)</span><input id="cGoal" type="number" inputmode="decimal" step="1" min="1" required></label>
       <label><span class="k">fecha de salida</span><input id="cDate" type="date" required></label>
       <p class="err" id="err2"></p>
-      <div class="acts"><span></span><button class="btn dark" type="submit">Guardar</button></div>
+      <div class="acts"><button class="link" type="button" id="logout">Cerrar sesión</button><button class="btn dark" type="submit">Guardar</button></div>
     </form>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 const KEY = 'ahorro-europa-v1', CFG = 'ahorro-europa-cfg';
-let GOAL = 4000, TRIPS = '2027-03-18';
-try { const c = JSON.parse(localStorage.getItem(CFG)); if (c && c.goal > 0) GOAL = c.goal; if (c && /^\d{4}-\d{2}-\d{2}$/.test(c.date)) TRIPS = c.date; } catch (e) {}
+const db = supabase.createClient('https://kvigofbocclixgjnhwro.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2aWdvZmJvY2NsaXhnam5od3JvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzI3OTQsImV4cCI6MjExMTc0ODc5NH0.UmVqcYLo1h2xIUTka80xgzOPLgee381rfzlqiOEQDJc', { auth: { flowType: 'implicit', persistSession: true, detectSessionInUrl: true } });
+let GOAL = 4000, TRIPS = '2027-03-18', user = null;
+document.getElementById('app').style.visibility = 'hidden';
 const tripDate = () => { const [y, m, d] = TRIPS.split('-').map(Number); return new Date(y, m - 1, d); };
 const $ = id => document.getElementById(id);
 let items = [], editId = null, delArmed = false, lastDay = '';
 
-const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) items = v; } catch (e) {} };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+const toItem = r => ({ id: r.id, amount: Number(r.amount), date: r.date, desc: r.descr || '', created: Date.parse(r.created_at) || 0 });
+
+async function importLocal() {
+  // one-time: move savings stored only in this browser into the account
+  let local = [], cfg = null;
+  try { local = JSON.parse(localStorage.getItem(KEY)) || []; cfg = JSON.parse(localStorage.getItem(CFG)); } catch (e) {}
+  if (local.length) {
+    const { error } = await db.from('aportes').insert(local.map(i => ({ amount: i.amount, date: i.date, descr: i.desc || '' })));
+    if (!error) try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+  return cfg;
+}
+
+async function loadAll() {
+  document.body.classList.add('loading');
+  let { data: c } = await db.from('config').select('goal,trip_date').maybeSingle();
+  let { data: rows, error } = await db.from('aportes').select('*');
+  if (!error && !c) {
+    const lc = await importLocal();
+    const goal = lc && lc.goal > 0 ? lc.goal : 4000, trip_date = lc && /^\d{4}-\d{2}-\d{2}$/.test(lc.date) ? lc.date : '2027-03-18';
+    const r = await db.from('config').insert({ goal, trip_date }).select('goal,trip_date').single();
+    c = r.data || { goal, trip_date };
+    try { localStorage.removeItem(CFG); } catch (e) {}
+    ({ data: rows } = await db.from('aportes').select('*'));
+  }
+  if (c) { GOAL = Number(c.goal); TRIPS = c.trip_date; }
+  items = (rows || []).map(toItem);
+  document.body.classList.remove('loading');
+  render();
+}
+
+function showGate(on) { $('gate').classList.toggle('on', on); $('app').style.visibility = on ? 'hidden' : ''; }
+function gReset() { $('gEmailL').hidden = false; $('gBtn').hidden = false; $('gBack').hidden = true; $('gMsg').textContent = 'Ingresá tu email y te mandamos un link para entrar.'; $('gErr').textContent = ''; }
+$('gBack').addEventListener('click', gReset);
+$('gForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('gErr').textContent = ''; $('gBtn').disabled = true;
+  const email = $('gEmail').value.trim();
+  try {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Ingresá un email válido.');
+    const { error } = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+    if (error) throw new Error(/rate|seconds/i.test(error.message) ? 'Pediste muchos links seguidos. Esperá un rato y probá de nuevo.' : 'No se pudo enviar el link. Probá de nuevo.');
+    $('gEmailL').hidden = true; $('gBtn').hidden = true; $('gBack').hidden = false;
+    $('gMsg').textContent = 'Listo. Te mandamos un link a ' + email + '. Abrilo desde este dispositivo para entrar (revisá también spam).';
+  } catch (err) { $('gErr').textContent = err.message; }
+  $('gBtn').disabled = false;
+});
+
+db.auth.onAuthStateChange((ev, session) => {
+  const u = session ? session.user : null;
+  if (u && (!user || user.id !== u.id)) { user = u; showGate(false); loadAll(); if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname); }
+  else if (!u) { user = null; items = []; gReset(); showGate(true); }
+});
 
 const nf = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const nf2 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -282,20 +356,22 @@ $('cfgBtn').addEventListener('click', () => {
   setTimeout(() => $('cGoal').focus(), 30);
 });
 $('close2').addEventListener('click', closeCfg);
+$('logout').addEventListener('click', async () => { closeCfg(); await db.auth.signOut(); });
 $('ov2').addEventListener('click', e => { if (e.target === $('ov2')) closeCfg(); });
-$('form2').addEventListener('submit', e => {
+$('form2').addEventListener('submit', async e => {
   e.preventDefault();
   const g = Math.round(parseFloat(String($('cGoal').value).replace(',', '.')) * 100) / 100;
   const d = $('cDate').value;
   if (!(g > 0)) { $('err2').textContent = 'Ingresá un objetivo mayor a 0.'; $('cGoal').focus(); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('err2').textContent = 'Elegí una fecha válida.'; $('cDate').focus(); return; }
+  const { error } = await db.from('config').upsert({ user_id: user.id, goal: g, trip_date: d });
+  if (error) { $('err2').textContent = 'No se pudo guardar. Revisá tu conexión.'; return; }
   GOAL = g; TRIPS = d;
-  try { localStorage.setItem(CFG, JSON.stringify({ goal: g, date: d })); } catch (e) {}
   render(); closeCfg();
 });
 $('list').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) openModal(b.dataset.id); });
 
-$('form').addEventListener('submit', e => {
+$('form').addEventListener('submit', async e => {
   e.preventDefault();
   const amount = Math.round(parseFloat(String($('fAmt').value).replace(',', '.')) * 100) / 100;
   const date = $('fDate').value;
@@ -303,21 +379,26 @@ $('form').addEventListener('submit', e => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $('err').textContent = 'Elegí una fecha válida.'; $('fDate').focus(); return; }
   const desc = $('fDesc').value.trim();
   const it = items.find(x => x.id === editId);
-  if (it) Object.assign(it, { amount, date, desc });
-  else items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), amount, date, desc, created: Date.now() });
-  save(); render(); closeModal();
+  const q = it ? db.from('aportes').update({ amount, date, descr: desc }).eq('id', it.id).select().single()
+               : db.from('aportes').insert({ amount, date, descr: desc }).select().single();
+  const { data, error } = await q;
+  if (error) { $('err').textContent = 'No se pudo guardar. Revisá tu conexión.'; return; }
+  if (it) Object.assign(it, toItem(data)); else items.push(toItem(data));
+  render(); closeModal();
 });
 
-$('del').addEventListener('click', () => {
+$('del').addEventListener('click', async () => {
   if (!delArmed) { delArmed = true; $('del').textContent = '¿Confirmar eliminación?'; return; }
-  items = items.filter(x => x.id !== editId); save(); render(); closeModal();
+  const { error } = await db.from('aportes').delete().eq('id', editId);
+  if (error) { $('err').textContent = 'No se pudo eliminar. Revisá tu conexión.'; return; }
+  items = items.filter(x => x.id !== editId); render(); closeModal();
 });
 
 const tick = () => { if (iso(today()) !== lastDay) render(); };
 setInterval(tick, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
-load(); render();
+render();
 }
 </script>
 </body>
