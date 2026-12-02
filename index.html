@@ -95,6 +95,16 @@ body.hopen{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
 body.hopen .app{height:auto;min-height:100dvh}
 body.hopen .hist{flex:none;max-height:none}
 body.hopen .list{overflow:visible}
+/* edit trip modal */
+.modal{max-height:calc(100dvh - 32px);overflow-y:auto}
+select{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid rgba(0,0,0,.12);border-radius:12px;background:#fff;color:inherit}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+.ph{display:flex;align-items:center;gap:14px}
+.phThumb{flex:none;width:88px;height:64px;border-radius:12px;background:var(--img) 52% 55%/cover no-repeat}
+.phBtns{display:flex;flex-direction:column;align-items:flex-start}
+.phPick{display:inline-flex;align-items:center}
+.dest{white-space:nowrap;overflow:hidden}
+.vt{min-width:0;max-width:100%}.vt b,.vt span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* login */
 .gate{position:fixed;inset:0;display:none;place-items:center;padding:16px;z-index:8}
 .gate.on{display:grid}
@@ -210,14 +220,14 @@ body.hopen .list{overflow:visible}
 <div class="bg" aria-hidden="true"></div>
 <div class="app" id="app">
   <section class="ticket" aria-label="Ticket de ahorro">
-    <div class="photo" role="img" aria-label="Torre Eiffel al amanecer"></div>
+    <div class="photo" id="photo" role="img" aria-label="Foto del destino"></div>
     <div class="main">
-      <button class="edit" type="button" id="cfgBtn" aria-label="Editar objetivo y fecha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5l2.5 2.5L5 13.5H2.5V11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>editar</button>
-      <div><div class="k">destino</div><div class="dest">EUROPA</div></div>
+      <button class="edit" type="button" id="cfgBtn" aria-label="Editar destino, foto, moneda, objetivo y fecha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5l2.5 2.5L5 13.5H2.5V11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>editar</button>
+      <div><div class="k">destino</div><div class="dest" id="destTxt">EUROPA</div></div>
       <div class="fields">
         <div><div class="k">faltan</div><div class="v" id="days"></div></div>
         <div><div class="k">salida</div><div class="v" id="dep"></div></div>
-        <div><div class="k"><span class="hm">por semana</span><span class="mu">semanal · USD</span></div><div class="v" id="weekly"></div></div>
+        <div><div class="k"><span class="hm">por semana</span><span class="mu">semanal · <span class="curL">USD</span></span></div><div class="v" id="weekly"></div></div>
       </div>
       <div>
         <div class="k" id="goalLbl"></div>
@@ -229,7 +239,7 @@ body.hopen .list{overflow:visible}
     <div class="stub">
       <svg class="code codeV" id="codeV" viewBox="0 0 60 240" preserveAspectRatio="none" aria-hidden="true"></svg>
       <svg class="code codeH" id="codeH" viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div class="vt"><b>AHORRO EUROPA</b><span id="code"></span></div>
+      <div class="vt"><b id="stubTxt">AHORRO EUROPA</b><span id="code"></span></div>
     </div>
   </section>
 
@@ -249,7 +259,7 @@ body.hopen .list{overflow:visible}
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
     <div class="mh"><span id="mt">Agregar ahorro</span><button class="x" type="button" id="close" aria-label="Cerrar">×</button></div>
     <form id="form" novalidate>
-      <label><span class="k">monto (USD)</span><input id="fAmt" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
+      <label><span class="k">monto (<span class="curL">USD</span>)</span><input id="fAmt" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
       <label><span class="k">fecha</span><input id="fDate" type="date" required></label>
       <label><span class="k">descripción (opcional)</span><input id="fDesc" type="text" maxlength="80"></label>
       <p class="err" id="err"></p>
@@ -275,9 +285,14 @@ body.hopen .list{overflow:visible}
 
 <div class="ov" id="ov2" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt2">
-    <div class="mh"><span id="mt2">Editar objetivo</span><button class="x" type="button" id="close2" aria-label="Cerrar">×</button></div>
+    <div class="mh"><span id="mt2">Editar viaje</span><button class="x" type="button" id="close2" aria-label="Cerrar">×</button></div>
     <form id="form2" novalidate>
-      <label><span class="k">objetivo (USD)</span><input id="cGoal" type="number" inputmode="decimal" step="1" min="1" required></label>
+      <label><span class="k">destino</span><input id="cDest" type="text" maxlength="24" autocomplete="off" required></label>
+      <div class="ph"><div class="phThumb" id="cThumb"></div><div class="phBtns"><label class="link phPick">Cambiar foto<input id="cFile" type="file" accept="image/*" hidden></label><button class="link" type="button" id="cPhotoReset">Usar foto original</button></div></div>
+      <div class="two">
+        <label><span class="k">moneda</span><select id="cCur"><option>USD</option><option>EUR</option><option>ARS</option><option>GBP</option><option>BRL</option><option>CLP</option><option>UYU</option><option>MXN</option><option>CHF</option><option>JPY</option><option>CAD</option><option>AUD</option></select></label>
+        <label><span class="k">objetivo</span><input id="cGoal" type="number" inputmode="decimal" step="1" min="1" required></label>
+      </div>
       <label><span class="k">fecha de salida</span><input id="cDate" type="date" required></label>
       <p class="err" id="err2"></p>
       <div class="acts"><button class="link" type="button" id="logout">Cerrar sesión</button><button class="btn dark" type="submit">Guardar</button></div>
@@ -290,7 +305,7 @@ body.hopen .list{overflow:visible}
 {
 const KEY = 'ahorro-europa-v1', CFG = 'ahorro-europa-cfg';
 const db = supabase.createClient('https://kvigofbocclixgjnhwro.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2aWdvZmJvY2NsaXhnam5od3JvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzI3OTQsImV4cCI6MjExMTc0ODc5NH0.UmVqcYLo1h2xIUTka80xgzOPLgee381rfzlqiOEQDJc', { auth: { flowType: 'implicit', persistSession: true, detectSessionInUrl: true } });
-let GOAL = 4000, TRIPS = '2027-03-18', user = null;
+let GOAL = 4000, TRIPS = '2027-03-18', user = null, DEST = 'Europa', CUR = 'USD', PHOTO = null, newPhoto;
 document.getElementById('app').style.visibility = 'hidden';
 const tripDate = () => { const [y, m, d] = TRIPS.split('-').map(Number); return new Date(y, m - 1, d); };
 const $ = id => document.getElementById(id);
@@ -311,17 +326,17 @@ async function importLocal() {
 
 async function loadAll() {
   document.body.classList.add('loading');
-  let { data: c } = await db.from('config').select('goal,trip_date').maybeSingle();
+  let { data: c } = await db.from('config').select('goal,trip_date,destino,moneda,foto').maybeSingle();
   let { data: rows, error } = await db.from('aportes').select('*');
   if (!error && !c) {
     const lc = await importLocal();
     const goal = lc && lc.goal > 0 ? lc.goal : 4000, trip_date = lc && /^\d{4}-\d{2}-\d{2}$/.test(lc.date) ? lc.date : '2027-03-18';
-    const r = await db.from('config').insert({ goal, trip_date }).select('goal,trip_date').single();
+    const r = await db.from('config').insert({ goal, trip_date }).select('goal,trip_date,destino,moneda,foto').single();
     c = r.data || { goal, trip_date };
     try { localStorage.removeItem(CFG); } catch (e) {}
     ({ data: rows } = await db.from('aportes').select('*'));
   }
-  if (c) { GOAL = Number(c.goal); TRIPS = c.trip_date; }
+  if (c) { GOAL = Number(c.goal); TRIPS = c.trip_date; DEST = c.destino || 'Europa'; CUR = c.moneda || 'USD'; PHOTO = c.foto || null; }
   items = (rows || []).map(toItem);
   document.body.classList.remove('loading');
   render();
@@ -344,7 +359,7 @@ db.auth.onAuthStateChange((ev, session) => {
 const nf = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const nf2 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt = n => Number.isInteger(Math.round(n * 100) / 100) ? nf.format(n) : nf2.format(n);
-const money = (n, el) => { el.textContent = ''; const c = document.createElement('span'); c.className = 'cur'; c.textContent = 'USD'; el.append(c, fmt(n)); };
+const money = (n, el) => { el.textContent = ''; const c = document.createElement('span'); c.className = 'cur'; c.textContent = CUR; el.append(c, fmt(n)); };
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -364,8 +379,16 @@ function render() {
   const pct = Math.min(100, saved / GOAL * 100);
   const days = Math.max(0, Math.round((tripDate() - today()) / 864e5));
   $('dep').textContent = fmtDate(TRIPS);
-  $('code').textContent = 'EU-' + TRIPS.slice(8) + TRIPS.slice(5, 7) + TRIPS.slice(2, 4);
-  $('goalLbl').textContent = 'ahorrado de USD ' + fmt(GOAL);
+  $('code').textContent = (DEST.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || 'EU') + '-' + TRIPS.slice(8) + TRIPS.slice(5, 7) + TRIPS.slice(2, 4);
+  $('goalLbl').textContent = 'ahorrado de ' + CUR + ' ' + fmt(GOAL);
+  document.querySelectorAll('.curL').forEach(e => e.textContent = CUR);
+  $('destTxt').textContent = DEST.toUpperCase();
+  $('stubTxt').textContent = 'AHORRO ' + DEST.toUpperCase();
+  document.title = 'Ahorro ' + DEST;
+  // the custom photo goes in the ticket and also as the blurred background
+  if (PHOTO) { document.documentElement.style.setProperty('--img', 'url(' + JSON.stringify(PHOTO) + ')'); $('photo').style.backgroundPosition = 'center'; }
+  else { document.documentElement.style.removeProperty('--img'); $('photo').style.backgroundPosition = ''; }
+  fitDest();
 
   $('days').textContent = days === 1 ? '1 día' : days + ' días';
   money(saved, $('saved'));
@@ -375,7 +398,7 @@ function render() {
 
   $('fill').style.width = pct + '%';
   $('rest').textContent = '';
-  if (left > 0) { const b = document.createElement('b'); b.textContent = 'USD ' + fmt(left); $('rest').append('faltan ', b); }
+  if (left > 0) { const b = document.createElement('b'); b.textContent = CUR + ' ' + fmt(left); $('rest').append('faltan ', b); }
   else $('rest').textContent = '¡objetivo alcanzado!';
   $('bar').setAttribute('aria-valuenow', Math.round(pct));
 
@@ -391,7 +414,7 @@ function render() {
     const d = document.createElement('span'); d.className = 'd'; d.textContent = fmtDate(it.date);
     const t = document.createElement('span'); t.className = 't'; t.textContent = it.desc || 'Aporte';
     l.append(d, t);
-    const a = document.createElement('span'); a.className = 'a'; a.textContent = '+ USD ' + fmt(it.amount);
+    const a = document.createElement('span'); a.className = 'a'; a.textContent = '+ ' + CUR + ' ' + fmt(it.amount);
     const e = document.createElement('span'); e.className = 'e'; e.textContent = 'Editar'; a.append(e);
     b.append(l, a); li.append(b); list.append(li);
   }
@@ -423,11 +446,37 @@ $('addBtn').addEventListener('click', () => openModal());
 $('close').addEventListener('click', closeModal);
 $('ov').addEventListener('click', e => { if (e.target === $('ov')) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('ov').classList.contains('on')) closeModal(); if ($('ov2').classList.contains('on')) closeCfg(); });
+function showThumb(src) { const t = $('cThumb'); t.style.backgroundImage = src ? 'url(' + JSON.stringify(src) + ')' : ''; t.style.backgroundPosition = src ? 'center' : ''; }
+function fitDest() {
+  const el = $('destTxt'); el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && fs > 16) { fs -= 2; el.style.fontSize = fs + 'px'; }
+}
+window.addEventListener('resize', () => { clearTimeout(window.__fd); window.__fd = setTimeout(fitDest, 120); });
+// photo: shrink on the device before saving (max 1400px, JPEG) so it stays light
+$('cFile').addEventListener('change', () => {
+  const f = $('cFile').files[0]; $('cFile').value = '';
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { $('err2').textContent = 'Elegí una imagen.'; return; }
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    let q = .82, out = cv.toDataURL('image/jpeg', q);
+    while (out.length > 900000 && q > .4) { q -= .12; out = cv.toDataURL('image/jpeg', q); }
+    URL.revokeObjectURL(url); newPhoto = out; showThumb(out); $('err2').textContent = '';
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('err2').textContent = 'No se pudo leer esa imagen. Probá con otra (JPG o PNG).'; };
+  img.src = url;
+});
+$('cPhotoReset').addEventListener('click', () => { newPhoto = null; showThumb(null); });
 function closeCfg() { $('ov2').classList.remove('on'); $('ov2').setAttribute('aria-hidden', 'true'); }
 $('cfgBtn').addEventListener('click', () => {
   $('cGoal').value = GOAL; $('cDate').value = TRIPS; $('err2').textContent = '';
+  $('cDest').value = DEST; $('cCur').value = CUR; newPhoto = undefined; showThumb(PHOTO);
   $('ov2').classList.add('on'); $('ov2').setAttribute('aria-hidden', 'false');
-  setTimeout(() => $('cGoal').focus(), 30);
+  setTimeout(() => $('cDest').focus(), 30);
 });
 $('close2').addEventListener('click', closeCfg);
 $('logout').addEventListener('click', async () => { closeCfg(); await db.auth.signOut(); });
@@ -438,9 +487,14 @@ $('form2').addEventListener('submit', async e => {
   const d = $('cDate').value;
   if (!(g > 0)) { $('err2').textContent = 'Ingresá un objetivo mayor a 0.'; $('cGoal').focus(); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('err2').textContent = 'Elegí una fecha válida.'; $('cDate').focus(); return; }
-  const { error } = await db.from('config').upsert({ user_id: user.id, goal: g, trip_date: d });
+  const dest = $('cDest').value.trim().replace(/\s+/g, ' ');
+  if (!dest) { $('err2').textContent = 'Escribí un destino.'; $('cDest').focus(); return; }
+  const cur = $('cCur').value;
+  const row = { user_id: user.id, goal: g, trip_date: d, destino: dest, moneda: cur };
+  if (newPhoto !== undefined) row.foto = newPhoto;
+  const { error } = await db.from('config').upsert(row);
   if (error) { $('err2').textContent = 'No se pudo guardar. Revisá tu conexión.'; return; }
-  GOAL = g; TRIPS = d;
+  GOAL = g; TRIPS = d; DEST = dest; CUR = cur; if (newPhoto !== undefined) PHOTO = newPhoto;
   render(); closeCfg();
 });
 $('list').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) openModal(b.dataset.id); });
